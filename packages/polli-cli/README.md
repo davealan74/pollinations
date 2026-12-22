@@ -89,6 +89,21 @@ polli gen chat --model openai/gpt-5.4-nano            # interactive multi-turn
 
 On Windows, `cmd.exe` ends a quoted argument at the first newline, so a multi-line `polli gen text "..."` prompt can lose every flag after the first line. Pipe multi-line prompts through stdin instead (`echo ... | polli gen text "question" --image <url>`), or call `polli` from a wrapper that passes an argv array without a shell.
 
+## Manage media
+
+The files on the dashboard's [Media page](https://enter.pollinations.ai/media): your uploads and generated images, video and audio.
+
+```bash
+polli upload cat.png                        # prints the public URL
+polli media list                            # ids, types, sizes and expiry dates
+polli media list --source uploaded --type image --search cat
+polli media extend <id>                     # keep it for longer
+polli media delete <id>                     # delete an upload; its URL stops working
+polli media remove <id>                     # take a generated file off your list
+```
+
+Files are kept for 30 days, and `extend` renews one once it has 15 days or less left. Generated files are shared by everyone who sends the same request, so they can be removed from your list (which can take a minute or two to show) but not deleted. `--limit` (1–25) and `--cursor` page through the list, and every command takes `--json`.
+
 ## Discover
 
 ```bash

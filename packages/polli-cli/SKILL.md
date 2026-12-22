@@ -50,6 +50,7 @@ For agent-assisted login, use `polli --json auth login --no-browser`. Read stder
 | Speech + character timings | `polli gen audio "<text>" --timestamps` (also writes `speech.mp3.json`) |
 | Transcribe audio | `polli gen transcribe path/to.mp3` |
 | Upload a local file | `polli upload path/to.png` (prints public URL) |
+| Manage your media | `polli media list` (shows expiry), `extend <id>`, `delete <id>` (uploads), `remove <id>` (generated files) |
 | List all models | `polli models` |
 | Search models | `polli models <query>` (`--source official\|community`, `--reliability all`) |
 | Discover voices | `polli models --type audio --voices` (one line per model) |
@@ -91,6 +92,15 @@ URL=$(polli upload cat.png)
 polli gen image "make the cat purple" --image "$URL" --output purple.png
 ```
 `polli upload <file>` streams one raw-file request to `media.pollinations.ai` (400 MiB max; 30-day lifecycle, refreshed by GETs once the object is at least 15 days old). Each upload receives a unique id. Human mode: URL on stdout and id/size/contentType on stderr. `--json`: full upload response on stdout. The returned URL is public (no auth to fetch) and works anywhere `--image` is accepted — `gen image`, `gen video`, etc.
+
+### List, extend and delete your media
+```bash
+polli media list --json | jq -r '.items[] | "\(.expiresAt) \(.id) \(.name // .model)"'
+polli media extend <id>   # prints the expiry
+polli media delete <id>   # uploads: the file and its URL are gone
+polli media remove <id>   # generated files: hidden from your list only
+```
+`list` takes `--source uploaded|generated`, `--type image|video|audio|other`, `--search <text>` (upload name or tag, or model), `--limit <1-25>` and `--cursor <cursor>`. `--json` prints `{items, nextCursor, hasMore}`; while `hasMore` is true, pass `nextCursor` to `--cursor`, even if a page is short or empty. Files are kept for 30 days, and `extend` renews one only once it has 15 days or less left (otherwise it returns the current expiry). Generated files are shared between everyone who sends the same request, so they can't be deleted; a removed one can stay listed for a minute or two. These work with your `polli auth login` key; a key another app received through sign-in sees only that app's files. Listing, extending and removing are limited to 60 requests a minute.
 
 ### Generate text
 ```bash
